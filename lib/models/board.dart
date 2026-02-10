@@ -3,10 +3,23 @@ enum Player { X, O }
 class Board {
   List<Player?> squares = List.generate(9, (_) => null);
   Player currentPlayer = Player.X;
+  List<int> lastMove = [];
   Player? winner;
   bool isDraw = false;
 
   bool get isGameOver => winner != null || isDraw;
+
+  String playerToString(Player? player) {
+    return player == Player.X
+        ? "X"
+        : player == Player.O
+        ? "O"
+        : " ";
+  }
+
+  List<String> get boardState {
+    return squares.map((player) => playerToString(player)).toList();
+  }
 
   bool makeMove(int index) {
     if (index < 0 || index >= 9 || squares[index] != null || isGameOver) {
@@ -14,6 +27,7 @@ class Board {
     }
 
     squares[index] = currentPlayer;
+    lastMove.add(index);
     _checkWinner();
 
     if (!isGameOver) {
@@ -21,6 +35,22 @@ class Board {
     }
 
     return true;
+  }
+
+  void undoMove() {
+    if (lastMove.isNotEmpty) {
+      bool wasGameOver = isGameOver;
+      squares[lastMove.last] = null;
+      lastMove.removeLast();
+      winner = null;
+      isDraw = false;
+
+      // If the game wasn't over, the turn had been flipped, so flip it back.
+      // If the game WAS over, the turn hadn't been flipped yet, so keep it.
+      if (!wasGameOver) {
+        currentPlayer = (currentPlayer == Player.X) ? Player.O : Player.X;
+      }
+    }
   }
 
   void _checkWinner() {
